@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>석사 &amp; 커리어 로드맵</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#FAFAF7;color:#2C2C2A;min-height:100vh}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(24,95,165,0.25)}50%{box-shadow:0 0 0 6px rgba(24,95,165,0)}}
+::selection{background:#2C2C2A;color:#fff}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#D3D1C7;border-radius:3px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+<script type="text/babel">
+const {useState, useEffect, useRef} = React;
+
+const ROUTES = {
+  r1: {label:"루트 1 — 빠른 졸업",startSem:"2026.09",gradEst:"2028 H2",firstTarget:"CVPR 2028",desc:"학석사연계 → 2026년 2학기 인하대 입학"},
+  r2: {label:"루트 2 — 정규 8학기",startSem:"2027.03",gradEst:"2029 H1",firstTarget:"ECCV 2028",desc:"정규 졸업 → 2027년 1학기 인하대 입학"}
+};
+
+const CAREERS = {
+  c1: {label:"정출연",icon:"🏛",color:"#0F6E56",bg:"#E1F5EE",accent:"#085041",light:"#9FE1CB"},
+  c2: {label:"대기업 연구소",icon:"🏢",color:"#185FA5",bg:"#E6F1FB",accent:"#0C447C",light:"#85B7EB"},
+  c3: {label:"방산업체",icon:"🛡",color:"#854F0B",bg:"#FAEEDA",accent:"#633806",light:"#FAC775"},
+  c4: {label:"스타트업",icon:"🚀",color:"#993556",bg:"#FBEAF0",accent:"#72243E",light:"#ED93B1"}
+};
+
+const phases_r1 = [
+  {id:"p1",period:"2026.03 ~ 2026.08",title:"현 연구 마무리 + Safety 피봇 준비",current:true,
+    tasks:[
+      {text:"프루닝+공정성 연구 논문화 (국내 저널 or 해외 워크숍)",cat:"research"},
+      {text:"AI Safety 서베이 시작 (adversarial robustness, backdoor, OOD 등)",cat:"research"},
+      {text:"탑 컨퍼런스 논문 30편 이상 읽기",cat:"research"},
+      {text:"교수님과 석사 연구 주제 사전 협의",cat:"research"},
+      {text:"GitHub 계정 정리 + 연구 코드 클린업 시작",cat:"common"},
+    ]},
+  {id:"p2",period:"2026.09 ~ 2027.02",title:"석사 입학 + 연구 주제 확립",
+    tasks:[
+      {text:"인하대 석사 입학 + 수업 수강",cat:"research"},
+      {text:"연구 주제 확정 + preliminary experiment 착수",cat:"research"},
+      {text:"코드베이스 세팅, 베이스라인 구현, 데이터셋 확보",cat:"research"},
+      {text:"CVPR 2028 역산 시작",cat:"research"},
+    ]},
+  {id:"p3",period:"2027.03 ~ 2027.05",title:"방법론 설계 + 구현",
+    tasks:[
+      {text:"메인 contribution 설계 + 베이스라인 대비 차별점 명확화",cat:"research"},
+      {text:"핵심 모듈 구현 완료",cat:"research"},
+      {text:"초기 실험으로 방향성 검증",cat:"research"},
+    ]},
+  {id:"p4",period:"2027.06 ~ 2027.08",title:"핵심 실험 수행",warning:true,
+    tasks:[
+      {text:"메인 실험 + 어블레이션 스터디",cat:"research"},
+      {text:"비교 실험, 정량/정성 분석 완료",cat:"research"},
+      {text:"실험 결과 기반 스토리라인 확정",cat:"research"},
+    ]},
+  {id:"p5",period:"2027.09 ~ 2027.11",title:"논문 작성 + 제출",target:true,
+    tasks:[
+      {text:"논문 작성 (Intro → Method → Exp → Related Work)",cat:"research"},
+      {text:"교수님과 최소 3회 리뷰 사이클",cat:"research"},
+      {text:"CVPR 2028 제출",cat:"research"},
+    ]},
+  {id:"p6",period:"2028.01 ~ 2028.03",title:"리뷰 대응 / 백업 투고",
+    tasks:[
+      {text:"Accept → 졸업 논문 기반 확보",cat:"research"},
+      {text:"Reject → ECCV 2028 재투고 (데드라인 ~2028.03)",cat:"research"},
+    ]},
+  {id:"p7",period:"2028.04 ~ 2028.08",title:"졸업 + 취업",goal:true,
+    tasks:[
+      {text:"석사 논문 작성 및 졸업 심사",cat:"research"},
+    ]}
+];
+
+const phases_r2 = [
+  {id:"p1",period:"2026.03 ~ 2026.08",title:"현 연구 마무리 + 논문화",current:true,
+    tasks:[
+      {text:"프루닝+공정성 연구 풀 페이퍼 확장 투고",cat:"research"},
+      {text:"IPIU 발표 경험 살려 논문 완성",cat:"research"},
+      {text:"GitHub 계정 정리 + 연구 코드 클린업 시작",cat:"common"},
+    ]},
+  {id:"p2",period:"2026.09 ~ 2027.02",title:"Safety 심층 서베이 + 사전 연구",
+    tasks:[
+      {text:"8학기 수업 병행하면서 Safety 분야 집중 서베이",cat:"research"},
+      {text:"Preliminary experiment까지 진행",cat:"research"},
+      {text:"교수님과 석사 연구 주제 확정",cat:"research"},
+    ]},
+  {id:"p3",period:"2027.03 ~ 2027.06",title:"석사 입학 + 빠른 연구 착수",
+    tasks:[
+      {text:"인하대 석사 입학 + 수업 병행",cat:"research"},
+      {text:"사전 서베이 덕에 바로 실험 시작",cat:"research"},
+      {text:"ECCV 2028 (2028.03) 역산 시작",cat:"research"},
+    ]},
+  {id:"p4",period:"2027.07 ~ 2027.10",title:"핵심 실험 수행",warning:true,
+    tasks:[
+      {text:"메인 방법론 구현 + 실험 + 어블레이션",cat:"research"},
+      {text:"ECCV 2028 현실적 여부 판단 → 무리 시 CVPR 2029로 전환",cat:"research"},
+    ]},
+  {id:"p5",period:"2027.11 ~ 2028.03",title:"논문 작성 + 제출",target:true,
+    tasks:[
+      {text:"(A) 빠른 경우 → ECCV 2028에 3월 제출",cat:"research"},
+      {text:"(B) 추가 실험 필요 → CVPR 2029 (11월) 타겟 전환",cat:"research"},
+    ]},
+  {id:"p6",period:"2028.04 ~ 2028.11",title:"리뷰 대응 / 후속 투고",
+    tasks:[
+      {text:"ECCV Accept → 졸업 논문 확보",cat:"research"},
+      {text:"Reject → CVPR 2029 재투고 (데드라인 ~2028.11)",cat:"research"},
+      {text:"정출연 인턴 병행 추천",cat:"career"},
+    ]},
+  {id:"p7",period:"2029.01 ~ 2029.06",title:"졸업 + 취업",goal:true,
+    tasks:[
+      {text:"석사 논문 작성 및 졸업 심사",cat:"research"},
+    ]}
+];
+
+const careerTasks = {
+  c1: {
+    weight:{"논문":40,"인턴 경험":25,"과제 이해도":20,"코딩 테스트":15},
+    phaseExtras:{
+      p2:[
+        {text:"정출연 인턴 알아보기 (ETRI UST 연계, 하계/동계)",cat:"career",badge:"필수"},
+        {text:"목표 기관 보도자료·과제 리스트 팔로업 시작",cat:"career",badge:"필수"},
+      ],
+      p4:[
+        {text:"정출연 하계 인턴 수행 (2~3개월)",cat:"career",badge:"필수"},
+        {text:"인턴 중 내부 네트워크 형성",cat:"career"},
+      ],
+      p7:[
+        {text:"정출연 공동채용 지원 (onest.recruitment.kr)",cat:"career",badge:"필수"},
+        {text:"수시채용 모니터링 + 지원",cat:"career"},
+        {text:"면접: '이 과제에 내 연구가 어떻게 기여하는지' 준비",cat:"career"},
+      ]
+    },
+    targets:["ETRI (AI 안전연구소, 레드팀 테스팅)","KIST (시각지능, 피지컬 AI)","ADD (국방 AI)"],
+    tip:"인턴 경험이 거의 필수. 논문 데드라인과 인턴 시기가 겹치지 않게 미리 조율."
+  },
+  c2: {
+    weight:{"논문":35,"코딩 인터뷰":25,"구현/포트폴리오":25,"인턴 경험":15},
+    phaseExtras:{
+      p1:[{text:"코딩 테스트 준비 시작 (백준/프로그래머스 주 2~3문제)",cat:"career",badge:"필수"}],
+      p2:[
+        {text:"GitHub 포트폴리오 관리: 연구 코드 클린업 + README",cat:"career",badge:"필수"},
+        {text:"코딩 테스트 꾸준히 유지",cat:"career"},
+      ],
+      p4:[{text:"ML 시스템 지식 보충: PyTorch 최적화, 분산학습, 서빙",cat:"career",badge:"권장"}],
+      p7:[
+        {text:"코딩 인터뷰 집중 준비 (1~2개월)",cat:"career",badge:"필수"},
+        {text:"삼성리서치 / LG AI연구원 / 네이버 채용 지원",cat:"career"},
+      ]
+    },
+    targets:["삼성리서치 (AI Safety 팀)","LG AI연구원 (AI 윤리)","네이버 퓨처AI센터"],
+    tip:"코딩 테스트가 1차 관문. 석사 초반부터 꾸준히 풀어야 취업 시즌에 벼락치기 안 해도 됨."
+  },
+  c3: {
+    weight:{"논문":30,"시스템 구현":30,"도메인 이해":20,"코딩 테스트":20},
+    phaseExtras:{
+      p2:[{text:"엣지 디바이스(Jetson 등) 모델 배포 경험 시작",cat:"career",badge:"권장"}],
+      p3:[{text:"ONNX, TensorRT 등 모델 최적화 도구 익히기",cat:"career",badge:"권장"}],
+      p4:[{text:"국방 AI 뉴스·정책 팔로업 (ETRI 국방기술백서 등)",cat:"career"}],
+      p7:[
+        {text:"한화시스템 / LIG넥스원 채용 지원",cat:"career"},
+        {text:"DX Korea 등 방산 전시회 참관",cat:"career",badge:"선택"},
+      ]
+    },
+    targets:["한화시스템","LIG넥스원","현대로템"],
+    tip:"프루닝 연구 경험이 경량화와 직접 연결. Jetson에 모델 올려본 경험이 면접에서 강력한 어필."
+  },
+  c4: {
+    weight:{"구현/배포":35,"사이드 프로젝트":25,"논문":20,"문제 해결력":20},
+    phaseExtras:{
+      p2:[
+        {text:"사이드 프로젝트 시작 (데이터→학습→배포 전 과정)",cat:"career",badge:"필수"},
+        {text:"Docker, FastAPI, MLOps 기초 익히기",cat:"career",badge:"권장"},
+      ],
+      p7:[
+        {text:"원티드 / 로켓펀치에서 포지션 탐색",cat:"career"},
+        {text:"CTO 직접 면접 대비: 문제 해결 스토리 준비",cat:"career"},
+      ]
+    },
+    targets:["업스테이지","리턴제로","뷰노","AI Safety 해외 스타트업"],
+    tip:"논문보다 '뭘 만들어봤는가'가 면접 핵심. 사이드 프로젝트 1~2개가 필수."
+  }
+};
+
+function WeightBar({data, color}) {
+  const entries = Object.entries(data);
+  return (
+    <div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:10}}>
+      {entries.map(([k,v]) => (
+        <div key={k} style={{
+          flex:`${v} 0 0`,minWidth:68,
+          background:`${color}12`,borderRadius:10,padding:"10px 8px",textAlign:"center",
+          transition:"transform 0.2s",cursor:"default"
+        }}
+        onMouseEnter={e=>e.currentTarget.style.transform="translateY(-2px)"}
+        onMouseLeave={e=>e.currentTarget.style.transform="translateY(0)"}>
+          <div style={{fontSize:10,opacity:0.55,marginBottom:2}}>{k}</div>
+          <div style={{fontSize:20,fontWeight:700,color,letterSpacing:-0.5}}>{v}%</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Badge({type}) {
+  const s = {
+    "필수":{bg:"#FCEBEB",color:"#A32D2D"},
+    "권장":{bg:"#E6F1FB",color:"#185FA5"},
+    "선택":{bg:"#F1EFE8",color:"#5F5E5A"}
+  }[type] || {bg:"#F1EFE8",color:"#5F5E5A"};
+  return <span style={{fontSize:10,fontWeight:600,padding:"2px 8px",borderRadius:6,background:s.bg,color:s.color,marginLeft:6,whiteSpace:"nowrap"}}>{type}</span>;
+}
+
+function PhaseCard({phase, careerExtras, careerColor, idx}) {
+  const [open, setOpen] = useState(phase.current || false);
+  const extras = careerExtras || [];
+  const allTasks = [...phase.tasks, ...extras];
+
+  let dotColor = "#D3D1C7";
+  if (phase.current) dotColor = "#185FA5";
+  if (phase.target) dotColor = "#D85A30";
+  if (phase.goal) dotColor = "#0F6E56";
+
+  return (
+    <div style={{
+      position:"relative",paddingLeft:34,paddingBottom:phase.goal?0:28,
+      borderLeft:phase.goal?"2px solid transparent":"2px solid #E8E6E0",marginLeft:8,
+      animation:`fadeSlide 0.35s ease ${idx*0.05}s both`
+    }}>
+      <div style={{
+        position:"absolute",left:-8,top:3,width:14,height:14,
+        borderRadius:"50%",background:dotColor,
+        border:`3px solid ${phase.current?"#E6F1FB":"#FAFAF7"}`,
+        animation:phase.current?"pulse 2s infinite":"none",
+        transition:"all 0.3s"
+      }}/>
+      <div onClick={()=>setOpen(!open)} style={{cursor:"pointer",userSelect:"none",paddingBottom:4}}>
+        <div style={{fontSize:11,color:"#B4B2A9",letterSpacing:0.3,fontWeight:500}}>{phase.period}</div>
+        <div style={{display:"flex",alignItems:"center",gap:8,marginTop:3,flexWrap:"wrap"}}>
+          <span style={{fontSize:15,fontWeight:650,color:"#2C2C2A",letterSpacing:-0.3}}>{phase.title}</span>
+          {phase.current && <span style={{fontSize:10,padding:"2px 9px",borderRadius:20,background:"#185FA5",color:"#fff",fontWeight:600}}>현재</span>}
+          {phase.target && <span style={{fontSize:10,padding:"2px 9px",borderRadius:20,background:"#D85A30",color:"#fff",fontWeight:600}}>D-day</span>}
+          {phase.warning && <span style={{fontSize:10,padding:"2px 9px",borderRadius:20,background:"#FAEEDA",color:"#854F0B",fontWeight:600}}>중간 점검</span>}
+          {phase.goal && <span style={{fontSize:10,padding:"2px 9px",borderRadius:20,background:"#0F6E56",color:"#fff",fontWeight:600}}>최종 목표</span>}
+          <span style={{fontSize:11,color:"#D3D1C7",transform:open?"rotate(90deg)":"none",transition:"transform 0.2s",fontWeight:700}}>▶</span>
+        </div>
+      </div>
+      <div style={{
+        maxHeight:open?500:0,overflow:"hidden",transition:"max-height 0.35s ease",
+        marginTop:open?8:0
+      }}>
+        <div style={{display:"flex",flexDirection:"column",gap:5}}>
+          {allTasks.map((t,i)=>(
+            <div key={i} style={{
+              display:"flex",alignItems:"flex-start",gap:8,fontSize:13,
+              color:t.cat==="career"?careerColor:"#5F5E5A",
+              fontWeight:t.cat==="career"?550:400,
+              lineHeight:1.55,padding:"5px 12px",borderRadius:10,
+              background:t.cat==="career"?`${careerColor}0D`:"transparent",
+              transition:"background 0.2s"
+            }}>
+              <span style={{flexShrink:0,marginTop:1,fontSize:11}}>
+                {t.cat==="career"?"◆":"○"}
+              </span>
+              <span>{t.text}{t.badge && <Badge type={t.badge}/>}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [route,setRoute] = useState("r1");
+  const [career,setCareer] = useState("c1");
+  const [mounted,setMounted] = useState(false);
+  const [animKey,setAnimKey] = useState(0);
+
+  useEffect(()=>{setMounted(true)},[]);
+  useEffect(()=>{setAnimKey(k=>k+1)},[route,career]);
+
+  const phases = route==="r1"?phases_r1:phases_r2;
+  const ct = careerTasks[career];
+  const cc = CAREERS[career];
+  const rt = ROUTES[route];
+
+  return (
+    <div style={{
+      maxWidth:620,margin:"0 auto",padding:"32px 20px 48px",
+      opacity:mounted?1:0,transition:"opacity 0.6s"
+    }}>
+      {/* Header */}
+      <div style={{marginBottom:36,animation:"fadeSlide 0.5s ease both"}}>
+        <div style={{fontSize:11,fontWeight:600,color:"#B4B2A9",letterSpacing:2,textTransform:"uppercase",marginBottom:6}}>Interactive Roadmap</div>
+        <h1 style={{fontSize:26,fontWeight:800,color:"#2C2C2A",letterSpacing:-0.8,lineHeight:1.3}}>
+          석사 & 커리어 로드맵
+        </h1>
+        <p style={{fontSize:13,color:"#888780",lineHeight:1.6,marginTop:6}}>
+          졸업 루트와 취업 경로를 선택하면 맞춤 타임라인이 생성됩니다.
+          <br/>각 Phase를 클릭하면 세부 태스크가 펼쳐집니다.
+        </p>
+      </div>
+
+      {/* Route */}
+      <div style={{marginBottom:22,animation:"fadeSlide 0.5s ease 0.05s both"}}>
+        <div style={{fontSize:10,fontWeight:700,color:"#B4B2A9",marginBottom:8,letterSpacing:1.5,textTransform:"uppercase"}}>졸업 루트</div>
+        <div style={{display:"flex",gap:8}}>
+          {Object.entries(ROUTES).map(([k,v])=>(
+            <button key={k} onClick={()=>setRoute(k)} style={{
+              flex:1,padding:"14px 16px",borderRadius:14,border:"none",cursor:"pointer",
+              background:route===k?"#2C2C2A":"#F1EFE8",
+              color:route===k?"#fff":"#888780",
+              fontSize:13,fontWeight:route===k?650:450,
+              transition:"all 0.3s cubic-bezier(0.4,0,0.2,1)",
+              boxShadow:route===k?"0 4px 20px #2C2C2A25":"none",
+              transform:route===k?"scale(1.02)":"scale(1)",
+              letterSpacing:-0.2
+            }}>{v.label}</button>
+          ))}
+        </div>
+      </div>
+
+      {/* Career */}
+      <div style={{marginBottom:28,animation:"fadeSlide 0.5s ease 0.1s both"}}>
+        <div style={{fontSize:10,fontWeight:700,color:"#B4B2A9",marginBottom:8,letterSpacing:1.5,textTransform:"uppercase"}}>취업 경로</div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+          {Object.entries(CAREERS).map(([k,v],i)=>(
+            <button key={k} onClick={()=>setCareer(k)} style={{
+              padding:"12px 16px",borderRadius:14,border:"none",cursor:"pointer",
+              background:career===k?v.bg:"#F1EFE8",
+              color:career===k?v.accent:"#B4B2A9",
+              fontSize:13,fontWeight:career===k?650:450,
+              transition:"all 0.3s cubic-bezier(0.4,0,0.2,1)",textAlign:"left",
+              outline:career===k?`2.5px solid ${v.color}35`:"2.5px solid transparent",
+              transform:career===k?"scale(1.02)":"scale(1)",
+              letterSpacing:-0.2
+            }}>
+              <span style={{marginRight:6,fontSize:15}}>{v.icon}</span>
+              {i+1}순위: {v.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Summary */}
+      <div key={`sum-${route}`} style={{
+        display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:28,
+        animation:"fadeSlide 0.4s ease both"
+      }}>
+        {[
+          {label:"석사 시작",val:rt.startSem},
+          {label:"예상 졸업",val:rt.gradEst},
+          {label:"첫 타겟",val:rt.firstTarget},
+        ].map((m,i)=>(
+          <div key={i} style={{
+            background:"#fff",borderRadius:12,padding:"12px 14px",textAlign:"center",
+            border:"1px solid #F1EFE8"
+          }}>
+            <div style={{fontSize:10,color:"#B4B2A9",marginBottom:3,fontWeight:500}}>{m.label}</div>
+            <div style={{fontSize:15,fontWeight:700,color:"#2C2C2A",letterSpacing:-0.3}}>{m.val}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Weight */}
+      <div key={`wt-${career}`} style={{
+        marginBottom:28,padding:"18px 20px",borderRadius:16,
+        background:"#fff",border:`1px solid ${cc.color}18`,
+        animation:"fadeSlide 0.4s ease both"
+      }}>
+        <div style={{fontSize:12,fontWeight:700,color:cc.accent,letterSpacing:-0.2}}>
+          {cc.icon} {cc.label} — 채용 평가 비중
+        </div>
+        <WeightBar data={ct.weight} color={cc.color}/>
+        <div style={{fontSize:12,color:cc.accent,marginTop:12,lineHeight:1.65,opacity:0.75,
+          padding:"10px 14px",background:`${cc.color}08`,borderRadius:10}}>
+          💡 {ct.tip}
+        </div>
+      </div>
+
+      {/* Targets */}
+      <div key={`tg-${career}`} style={{marginBottom:28,animation:"fadeSlide 0.4s ease both"}}>
+        <div style={{fontSize:10,fontWeight:700,color:"#B4B2A9",marginBottom:10,letterSpacing:1.5,textTransform:"uppercase"}}>타겟 기관/기업</div>
+        <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+          {ct.targets.map((t,i)=>(
+            <span key={i} style={{
+              fontSize:12,padding:"6px 14px",borderRadius:20,
+              background:cc.bg,color:cc.accent,fontWeight:550,
+              border:`1px solid ${cc.color}20`,letterSpacing:-0.2
+            }}>{t}</span>
+          ))}
+        </div>
+      </div>
+
+      {/* Timeline */}
+      <div style={{marginBottom:20,animation:"fadeSlide 0.4s ease 0.05s both"}}>
+        <div style={{
+          fontSize:10,fontWeight:700,color:"#B4B2A9",marginBottom:16,
+          letterSpacing:1.5,textTransform:"uppercase",
+          display:"flex",alignItems:"center",gap:14
+        }}>
+          타임라인
+          <span style={{display:"flex",gap:10,fontSize:10,fontWeight:500,textTransform:"none",letterSpacing:0,color:"#B4B2A9"}}>
+            <span>○ 연구</span>
+            <span style={{color:cc.color}}>◆ 취업 준비</span>
+          </span>
+        </div>
+        <div key={animKey}>
+          {phases.map((phase,i)=>(
+            <PhaseCard key={phase.id} phase={phase} careerExtras={ct.phaseExtras[phase.id]} careerColor={cc.color} idx={i}/>
+          ))}
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div style={{
+        marginTop:40,padding:"16px 20px",borderRadius:14,
+        background:"#fff",border:"1px solid #F1EFE8",
+        fontSize:12,color:"#B4B2A9",lineHeight:1.7,
+        animation:"fadeSlide 0.4s ease 0.3s both"
+      }}>
+        <strong style={{color:"#888780"}}>마지막 업데이트:</strong> 2026-03-13
+        <br/><strong style={{color:"#888780"}}>수정 요청:</strong> 마크다운 로드맵 파일과 함께 Claude에게 공유하면 내용을 업데이트해줍니다.
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
